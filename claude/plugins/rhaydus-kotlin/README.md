@@ -16,7 +16,7 @@ Shared Claude Code assets for Kotlin/Compose/TOAD apps built on the `nl.rhaydus`
 | Hook | slow-Gradle blocker | `PreToolUse` on `Bash`: refuses the project's long-running Gradle tasks in the main conversation. Off without config. |
 | Hook | quiet Gradle | `PreToolUse` on `Bash`: rewrites `./gradlew …` to `scripts/gradle-quiet.sh`, which runs the nearest `gradlew` from the cwd and prints a summary plus the full-log path. |
 | Hook | large-read guard | `PreToolUse` on `Read`: refuses an unbounded read of a long file in the main conversation. |
-| Hook | doc guard | `PreToolUse` on `Edit` / `Write` / `Bash`: enforces doc budgets, their ratchet and the citation rules in [`docs/doc-hygiene.md`](../../../docs/doc-hygiene.md). Off without config. |
+| Hook | doc guard | `PreToolUse` on `Edit` / `Write` / `Bash`: enforces doc budgets and the citation rules in [`docs/doc-hygiene.md`](../../../docs/doc-hygiene.md). Off without config. |
 | Hook | context budget | `UserPromptSubmit`: once the transcript passes the budget, suggests closing the step with `/handoff`. |
 | Templates | `templates/rules/*.md`, `templates/agent-briefs.md` | Rule skeletons (`architecture`, `compose-ui`, `kotlin-style`, `build-wiring`, `tests`, `docs`, `foundation`) and the brief skeleton that `rhaydus-adopt` writes into a project. |
 | Script | `scripts/token-usage.py` | Per-session and per-agent token usage from the Claude Code transcripts. |
@@ -67,8 +67,8 @@ A typical KMP setup:
 ```
 
 The `rhaydus.doc-budgets` convention plugin reads the same `docGuard` object for its `checkDocBudgets` gate,
-so the hook and the gate cannot drift. Apply it at the root project; `docBudgets { configFile; defaultBranch }`
-overrides the config path and the ratchet's base branch (`main`).
+so the hook and the gate cannot drift. Apply it at the root project; `docBudgets { configFile }` overrides
+the config path.
 
 ## Development model
 

@@ -18,10 +18,7 @@ import org.gradle.api.tasks.TaskAction
 import java.io.File
 
 /**
- * Gates the doc budgets in CI: a file already over its budget still passes as long as it has not grown,
- * in the budget's own unit, since the merge-base with the default branch (`origin/<branch>`, falling back
- * to the local branch). A file that is over budget and did not exist at that merge-base always fails.
- * Resolving no merge-base at all (a shallow checkout) is a hard failure rather than a silent pass.
+ * Gates the doc budgets in CI: every budget is a hard limit, in its own unit.
  *
  * The inputs mirror the `docGuard` object the `doc-guard.sh` hook reads, so both enforce one predicate.
  * Without a budgets file the budget checks are skipped; empty doc lists switch off the matching citation
@@ -55,9 +52,6 @@ abstract class CheckDocBudgetsTask : DefaultTask() {
     @get:Input
     abstract val stepPattern: Property<String>
 
-    @get:Input
-    abstract val defaultBranch: Property<String>
-
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val markdownFiles: ConfigurableFileCollection
@@ -76,22 +70,15 @@ abstract class CheckDocBudgetsTask : DefaultTask() {
         val violations = mutableListOf<String>()
 
         if (budgets != null) {
-            val mergeBase = resolveMergeBase(
-                root,
-                defaultBranch.get(),
-            )
-
             checkFileBudgets(
                 root,
                 budgets,
-                mergeBase,
                 violations,
             )
 
             checkNowSection(
                 root,
                 budgets,
-                mergeBase,
                 violations,
             )
         }
@@ -118,7 +105,6 @@ abstract class CheckDocBudgetsTask : DefaultTask() {
     private fun checkFileBudgets(
         root: File,
         budgets: DocBudgets,
-        mergeBase: String,
         violations: MutableList<String>,
     ) {
         markdownFiles.files.forEach { file ->
@@ -133,37 +119,14 @@ abstract class CheckDocBudgetsTask : DefaultTask() {
 
             if (currentSize <= rule.limit) return@forEach
 
-            val limit = "limit ${rule.limit}${rule.unit.suffix}"
-
-            val baseBytes = gitShow(
-                root,
-                mergeBase,
-                relativePath,
-            )
-
-            if (baseBytes == null) {
-                violations += "$relativePath: new file over budget (${rule.glob} ${rule.token}) - " +
-                    "$currentSize${rule.unit.suffix} ($limit)"
-
-                return@forEach
-            }
-
-            val baseSize = sizeOf(
-                baseBytes,
-                rule.unit,
-            )
-
-            if (currentSize > baseSize) {
-                violations += "$relativePath: over budget and grew since merge-base (${rule.glob} ${rule.token}) - " +
-                    "$baseSize${rule.unit.suffix} -> $currentSize${rule.unit.suffix} ($limit)"
-            }
+            violations += "$relativePath: over budget (${rule.glob} ${rule.token}) - " +
+                "$currentSize${rule.unit.suffix} (limit ${rule.limit}${rule.unit.suffix})"
         }
     }
 
     private fun checkNowSection(
         root: File,
         budgets: DocBudgets,
-        mergeBase: String,
         violations: MutableList<String>,
     ) {
         val nowLimit = budgets.nowLimit ?: return
@@ -179,18 +142,7 @@ abstract class CheckDocBudgetsTask : DefaultTask() {
 
             if (currentNow <= nowLimit) return@forEach
 
-            val baseBytes = gitShow(
-                root,
-                mergeBase,
-                relativePath,
-            )
-
-            val baseNow = baseBytes?.let { lineCountOf(extractNowSection(it.toString(Charsets.UTF_8))) } ?: 0
-
-            if (baseBytes == null || currentNow > baseNow) {
-                violations += "$relativePath ## Now section: over budget (## Now ${nowLimit}L) - " +
-                    "${baseNow}L -> ${currentNow}L"
-            }
+            violations += "$relativePath ## Now section: over budget (## Now ${nowLimit}L) - ${currentNow}L"
         }
     }
 
@@ -296,41 +248,6 @@ abstract class CheckDocBudgetsTask : DefaultTask() {
 
         return section.joinToString("\n")
     }
-
-    private fun runGit(
-        workingDir: File,
-        vararg args: String,
-    ): ByteArray? {
-        val process = ProcessBuilder(listOf("git") + args).directory(workingDir).start()
-        val output = process.inputStream.use { it.readBytes() }
-        process.errorStream.use { it.readBytes() }
-        return if (process.waitFor() == 0) output else null
-    }
-
-    private fun resolveMergeBase(
-        root: File,
-        branch: String,
-    ): String = listOf("origin/$branch", branch).firstNotNullOfOrNull { ref ->
-        runGit(
-            root,
-            "merge-base",
-            "HEAD",
-            ref,
-        )?.toString(Charsets.UTF_8)?.trim()
-    } ?: throw GradleException(
-        "checkDocBudgets: cannot resolve a git merge-base against origin/$branch or $branch - " +
-            "the checkout needs full history (fetch-depth: 0).",
-    )
-
-    private fun gitShow(
-        root: File,
-        ref: String,
-        relativePath: String,
-    ): ByteArray? = runGit(
-        root,
-        "show",
-        "$ref:$relativePath",
-    )
 
     private companion object {
         const val PLAN_HINT = "plans are deleted when they finish; cite nothing from the working docs. " +

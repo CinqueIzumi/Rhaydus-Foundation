@@ -18,7 +18,6 @@ class DocBudgetsConventionPlugin : Plugin<Project> {
         )
 
         extension.configFile.convention(layout.projectDirectory.file(DEFAULT_CONFIG_PATH))
-        extension.defaultBranch.convention("main")
 
         val config = extension.configFile.map { DocGuardConfig.load(it.asFile) }
         val excluded = listOf("**/build/**", "**/.gradle/**", "**/.git/**", "**/.idea/**")
@@ -34,7 +33,6 @@ class DocBudgetsConventionPlugin : Plugin<Project> {
             permanentDocs.set(config.map { it.permanentDocs })
             decisionPattern.set(config.map { it.decisionPattern })
             stepPattern.set(config.map { it.stepPattern })
-            defaultBranch.set(extension.defaultBranch)
             repoRoot.set(layout.projectDirectory)
 
             markdownFiles.from(

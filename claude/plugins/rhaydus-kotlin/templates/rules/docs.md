@@ -14,8 +14,8 @@ paths:
 - **Plans are temporary.** A plan directory under the working docs is deleted when the plan finishes, so code,
   KDoc, permanent config, permanent docs and agent memory never cite one, its steps or its decision numbers.
 - **Why a change was made** goes in the PR description, never a reference doc.
-- **Budgets.** Every file has a size budget in `docs/doc-budgets.txt`. A file over budget may shrink but never
-  grow. The doc-guard hook enforces this at write time and `checkDocBudgets` in CI. Changing a budget is a
+- **Budgets.** Every file has a size budget in `docs/doc-budgets.txt`. Every budget is a hard
+  limit. The doc-guard hook enforces this at write time and `checkDocBudgets` in CI. Changing a budget is a
   deliberate, reviewed diff.
 - **Edit markdown with Edit / Write only**, never Bash redirection, heredocs or scripts, so the write-time
   hook sees every change.

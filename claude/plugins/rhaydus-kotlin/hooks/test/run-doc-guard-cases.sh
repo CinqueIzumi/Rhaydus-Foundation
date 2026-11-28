@@ -10,7 +10,7 @@ failures=0
 b64dec() { printf '%s' "$1" | base64 -d; }
 
 # Fixed fixture budgets shared by every case; doc-guard.cases holds the paths that exercise each rule
-# (first-match-wins, `*` vs `**`, byte vs line units, the `## Now` ratchet).
+# (first-match-wins, `*` vs `**`, byte vs line units, the `## Now` cap).
 budgets_content='fixture/special/exact.md            8B
 fixture/special/*.md                1000B
 docs/reference/*.md                 100B

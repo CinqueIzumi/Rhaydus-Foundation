@@ -87,5 +87,5 @@ images depends only on `designsystem-core`.
 - `toad-architecture.md` - the TOAD pattern: the five type parameters, data flow, the add-a-feature checklist.
 - `code-style.md` - naming, one-declaration-per-file, layout, comments, Compose formatting, visibility, test structure. Mechanizable rules are enforced by `ktlint-rules`.
 - `working-docs.md` - the session-loop convention: active-tracker pointer, the `## Now` block, one step per session, `/handoff` then `/clear`.
-- `doc-hygiene.md` - the doc-type contract: size budgets and their ratchet, no history in reference docs, no plan citations in permanent docs or code comments.
+- `doc-hygiene.md` - the doc-type contract: size budgets, no history in reference docs, no plan citations in permanent docs or code comments.
 - `design-system-foundations.md` - the brand-agnostic design skeleton: theme/typography plumbing, color roles, layout primitives (incl. window size, two-pane, adaptive modal), motion, desktop affordances, the editorial role contract (§2), the shared component catalog (§8). **Brand tokens, the editorial tone, and concrete palettes live in each app's own design-system doc, not here.**
