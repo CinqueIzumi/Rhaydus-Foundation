@@ -8,7 +8,7 @@ Shared Claude Code assets for Kotlin/Compose/TOAD apps built on the `nl.rhaydus`
 |---|---|---|
 | Subagent | `rhaydus-adopt` | Onboards a project: adds the foundation submodule and its `includeBuild`, wires the catalog / convention plugins, loads this plugin from the project's settings, writes the managed routing block into the project's `CLAUDE.md`. |
 | Subagent | `implementer` | Builds one vertical slice: TOAD logic, domain, data, mapper and the stateless Compose render, reusing the foundation design system **and** the project's own brand doc. Needs a brief with `## Goal` / `## Files` / `## Verify`. |
-| Subagent | `reviewer` | Correctness / security / architecture review of a `## Scope`, one review per stage. Builds project-scoped agent-memory. |
+| Subagent | `reviewer` | Correctness / security / architecture review of a `## Scope`, once per branch. Builds project-scoped agent-memory. |
 | Subagent | `test-writer` | Triage-first, edge-case-aware tests; knows the TOAD layering (Actions/Collectors, use cases, data sources). Needs `## Files` / `## Verify`. |
 | Skill | `style-check` | Auto-fix mechanizable style, then run the project's verification gates. Adapts to whatever gates exist. |
 | Skill | `handoff` | Rewrites the active tracker's `## Now` block so a fresh session can resume from it, runs the project's close-out gates, then asks before committing. User-invoked only. |

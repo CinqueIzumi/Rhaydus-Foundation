@@ -1,6 +1,6 @@
 ---
 name: "rhaydus-adopt"
-description: "Use this agent to onboard a project onto the nl.rhaydus foundation, or to refresh that wiring after adding/removing a foundation module. It wires the foundation git submodule and its includeBuild, the shared catalog and convention plugins; makes the foundation docs reachable; loads the rhaydus-kotlin plugin from the project; and writes a managed Rhaydus block into the project's CLAUDE.md that routes feature work to the implementer / reviewer / test-writer agents.\\n\\nExamples:\\n\\n- user: \"Set this app up to use the rhaydus foundation\"\\n  assistant: \"I'll use the rhaydus-adopt agent to add the foundation submodule, wire the includeBuild, and write the CLAUDE.md routing block.\"\\n\\n- user: \"We just added designsystem-image - update the Claude setup\"\\n  assistant: \"I'll use the rhaydus-adopt agent to refresh the managed CLAUDE.md block from the project's actual dependencies.\""
+description: "Use this agent to onboard a project onto the nl.rhaydus foundation, or to refresh that wiring after adding/removing a foundation module. It wires the foundation git submodule and its includeBuild, the shared catalog and convention plugins; makes the foundation docs reachable; loads the rhaydus-kotlin plugin from the project; and writes a managed Rhaydus block into the project's CLAUDE.md that sets how feature work, tests and review are routed.\\n\\nExamples:\\n\\n- user: \"Set this app up to use the rhaydus foundation\"\\n  assistant: \"I'll use the rhaydus-adopt agent to add the foundation submodule, wire the includeBuild, and write the CLAUDE.md routing block.\"\\n\\n- user: \"We just added designsystem-image - update the Claude setup\"\\n  assistant: \"I'll use the rhaydus-adopt agent to refresh the managed CLAUDE.md block from the project's actual dependencies.\""
 model: sonnet
 color: orange
 memory: project
@@ -69,20 +69,20 @@ Write (or refresh) one fenced section in the project's `CLAUDE.md`, generated fr
 
 ### Routing
 
-- A change touching 3 or fewer existing files, with no new file and no public API change, is done in the main conversation. Anything bigger goes to `rhaydus-kotlin:implementer`, one per vertical slice.
-- Tests always go to `rhaydus-kotlin:test-writer`, however small. Never write or modify unit tests in the main conversation.
-- Before reporting substantial work done (a new file or module, a multi-file change, or any layout / state / data-flow change), run `rhaydus-kotlin:reviewer` after the build succeeds.
-- Briefs follow the doc at `briefCheck.briefDoc` in `.claude/rhaydus.json` (enforced by the brief-check hook).
-- Style gates: `/rhaydus-kotlin:style-check`.
+- The main conversation builds the change and writes its tests, following `.claude/rules/tests.md`.
+- Agents only where a fresh context pays for itself:
+  - `rhaydus-kotlin:reviewer` once per branch, after the build succeeds and before the work is reported done.
+  - `rhaydus-kotlin:implementer` / `rhaydus-kotlin:test-writer` in parallel, only for independent slices on disjoint modules or a bulk test sweep.
+  - `Explore` for a sweep across many modules where only the conclusion matters; at most one, at medium thoroughness.
+- Agent briefs follow the doc at `briefCheck.briefDoc` in `.claude/rhaydus.json` (enforced by the brief-check hook).
+- Style gates: `/rhaydus-kotlin:style-check`, once before reporting a step done.
 - Reuse-first: check `foundation/docs/CAPABILITIES.md` before hand-rolling a component, modifier or util.
 - A foundation version change moves the submodule pointer: fetch in `foundation/`, check out the new tag, `git add foundation`.
 
-### Relaying the test-writer's report
+### Failing tests
 
-- All pass: say the suite was executed and passed.
-- Any fail: give the failing test names and the agent's diagnosis verbatim.
-- The diagnosis points at production behaviour: stop and wait for the user to approve a fix round.
-- The failure is test-side fallout from an intended change (setup the change now correctly rejects, a style gate on the test file): send the fix round straight away.
+- A failure that points at production behaviour: report the test names and the diagnosis, then stop for the user's go-ahead before changing production code.
+- A failure that is test-side fallout from an intended change: fix it straight away.
 
 ### Agent parameters
 
