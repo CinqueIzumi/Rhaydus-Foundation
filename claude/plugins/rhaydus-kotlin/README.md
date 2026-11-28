@@ -12,7 +12,6 @@ Shared Claude Code assets for Kotlin/Compose/TOAD apps built on the `nl.rhaydus`
 | Subagent | `test-writer` | Triage-first, edge-case-aware tests; knows the TOAD layering (Actions/Collectors, use cases, data sources). Needs `## Files` / `## Verify`. |
 | Skill | `style-check` | Auto-fix mechanizable style, then run the project's verification gates. Adapts to whatever gates exist. |
 | Skill | `handoff` | Rewrites the active tracker's `## Now` block so a fresh session can resume from it, runs the project's close-out gates, then asks before committing. User-invoked only. |
-| Hook | docs-first reminder | `PreToolUse` on `Agent`: once per session, nudges to read the project's docs before fanning out Explore/general-purpose agents. |
 | Hook | brief check | `PreToolUse` on `Agent`: refuses an implementer / test-writer / reviewer spawn whose brief misses a required section, and replies with the template. |
 | Hook | slow-Gradle blocker | `PreToolUse` on `Bash`: refuses the project's long-running Gradle tasks in the main conversation. Off without config. |
 | Hook | quiet Gradle | `PreToolUse` on `Bash`: rewrites `./gradlew …` to `scripts/gradle-quiet.sh`, which runs the nearest `gradlew` from the cwd and prints a summary plus the full-log path. |
@@ -111,9 +110,9 @@ memory is per-project and is NOT shipped by this plugin.
 
 ## Conventions docs
 
-The agents and the docs-first hook refer to "the project's conventions docs." The canonical, shared
+The agents refer to "the project's conventions docs." The canonical, shared
 copies live in this repo at [`../../../docs/`](../../../docs): [`CAPABILITIES.md`](../../../docs/CAPABILITIES.md)
-(the index of what the foundation provides, which every agent reads first), plus architecture,
+(the index of what the foundation provides, which every agent greps before hand-rolling), plus architecture,
 TOAD, code-style, and design-system foundations. Consuming projects read them in place from `foundation/docs/` at the
 pinned commit, never a vendored copy; `rhaydus-adopt` records that path in the project's `CLAUDE.md`; each app keeps only its app-specific deltas (brand tokens, platform set).
 
