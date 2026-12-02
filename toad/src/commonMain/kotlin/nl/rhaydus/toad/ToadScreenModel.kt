@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import nl.rhaydus.common.AppLog
 
 abstract class ToadScreenModel<S : UiState, E : UiEvent, D : ActionDependencies, F : Collector<S, E, D, V>, V : LocalVariables>(
     initialState: S,
@@ -16,6 +17,10 @@ abstract class ToadScreenModel<S : UiState, E : UiEvent, D : ActionDependencies,
     private val initializers: List<F>,
 ) : ScreenModel {
     protected abstract val dependencies: D
+
+    init {
+        AppLog.i("${this::class.simpleName} › start")
+    }
 
     private val _state = MutableStateFlow(initialState)
     val state: StateFlow<S> = _state.asStateFlow()
@@ -34,6 +39,8 @@ abstract class ToadScreenModel<S : UiState, E : UiEvent, D : ActionDependencies,
         )
 
     protected fun dispatch(action: UiAction<D, S, E, V>) {
+        AppLog.i("${this::class.simpleName} › ${action::class.simpleName}")
+
         screenModelScope.launch {
             action.execute(
                 dependencies,

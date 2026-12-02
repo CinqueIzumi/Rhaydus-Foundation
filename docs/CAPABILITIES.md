@@ -32,7 +32,7 @@ rather than a memorized snapshot.
 | Coordinate | Purpose | Key public surface | Governing doc |
 |---|---|---|---|
 | `nl.rhaydus:toad` | TOAD presentation runtime (KMP, `commonMain`) | `ToadScreenModel`, `UiState`, `UiAction`, `UiEvent`, `Collector`, `ActionDependencies`, `ActionScope`, `LocalVariables`, `@TransientNavArg` (`nl.rhaydus.toad.navigation`: a Voyager `Screen` argument Android's back-stack serialization skips) | `toad-architecture.md` |
-| `nl.rhaydus:core-common` | Non-visual shared primitives | `AppDispatchers`, `AppLog`, `runCatchingCancellable`, `runCatchingLogged`, `TimeFormat`, `CurrentDate`, `HoursMinutesSeconds`, `NumberFormat` | `architecture.md` |
+| `nl.rhaydus:core-common` | Non-visual shared primitives | `AppDispatchers`, `AppLog` (`install(writers)` adds Kermit writers, kept in release), `runCatchingCancellable`, `runCatchingLogged`, `TimeFormat`, `CurrentDate`, `HoursMinutesSeconds`, `NumberFormat` | `architecture.md` |
 | `nl.rhaydus:core-platform` | Platform-capability seams (depends on core-common) | `SecureStorage` (Android/iOS/JVM), `NetworkAvailabilityProvider` + `NetworkAvailability` (Android/iOS/JVM); ships a manifest declaring `ACCESS_NETWORK_STATE` | `architecture.md` |
 | `nl.rhaydus:offline-sync` | Offline optimistic-write queue skeleton (depends on core-platform) | `WriteQueue` / `PendingWriteStore` (app-implemented persistence seam), `PendingWrite`, `OfflineWriteDrainer` + `DefaultOfflineWriteDrainer`, `ReplayOutcome`, `DrainPolicy` | `architecture.md` |
 | `nl.rhaydus:designsystem-core` | Design-agnostic Compose skeleton (no brand tokens) | see **designsystem-core surface** below | `design-system-foundations.md`, `code-style.md` |
@@ -55,7 +55,7 @@ rather than a memorized snapshot.
 - **haptics/** - `Haptics`, `rememberHaptics()`, `LocalHaptics` (provided by `RhaydusTheme`).
 - **util/** - `ObserveAsEvents`, `SnackBarManager`, `SkeletonCrossfade`, `htmlToAnnotatedString`, `ClipboardReader`.
 - **icon/** - `RhaydusIconResource` (the brand-agnostic icon wrapper; the app supplies its own icon catalog).
-- **share/** - `ShareCardCapture` (`rememberShareCardCapture(config)`) captures a composable to a PNG and saves/shares it (Android MediaStore + share `Intent`, desktop file dialog + clipboard, iOS share sheet; `SaveOutcome.Cancelled` and `ShareOutcome.Cancelled` / `CopiedToClipboard` report a dismissed dialog and a desktop clipboard copy); `CapturableShareCard` is the capture host taking the app's card as a `@Composable` slot; `ShareCardCaptureConfig` supplies the file-name prefix / gallery album / Android `FileProvider` authority; `SaveOutcome` / `ShareOutcome` are the result types; `GalleryWritePermissionRequester` gates the Android API ≤ 28 write permission. Self-contained (no Koin/`AppDispatchers`); the Android target pulls `androidx.core` + `activity-compose`.
+- **share/** - `ShareCardCapture` (`rememberShareCardCapture(config)`) captures a composable to a PNG and saves/shares it (Android MediaStore + share `Intent`, desktop file dialog + clipboard, iOS share sheet; `SaveOutcome.Cancelled` and `ShareOutcome.Cancelled` / `CopiedToClipboard` report a dismissed dialog and a desktop clipboard copy); `CapturableShareCard` is the capture host taking the app's card as a `@Composable` slot; `ShareCardCaptureConfig` supplies the file-name prefix / gallery album / Android `FileProvider` authority; `SaveOutcome` / `ShareOutcome` are the result types; `GalleryWritePermissionRequester` gates the Android API ≤ 28 write permission. `TextFileShare` (`rememberTextFileShare(androidFileProviderAuthority, ioDispatcher)`) shares a text file under a given name (Android `FileProvider` + share `Intent`, with the installed text viewers offered in the same sheet; iOS share sheet; desktop save dialog) and reports a `ShareOutcome`. Self-contained (no Koin/`AppDispatchers`); the Android target pulls `androidx.core` + `activity-compose`.
 
 ## Dependency graph
 
@@ -64,7 +64,8 @@ designsystem-editorial ──► designsystem-core
 designsystem-image     ──► designsystem-core   (+ Coil: coil-compose; the network fetcher is an app choice)
 offline-sync           ──► core-platform ──► core-common
 core-platform          ──► core-common
-core-common, toad      (standalone)
+toad                   ──► core-common         (AppLog only)
+core-common            (standalone)
 ```
 
 Adding a foundation dependency: declare the coordinate (or its catalog alias) in the module's
