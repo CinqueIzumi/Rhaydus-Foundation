@@ -86,6 +86,80 @@ fun KoScope.assertLowerLayersDoNotImportUpperLayer(
     )
 }
 
+val UI_IMPORTS: List<String> = listOf(
+    "androidx.compose",
+    "androidx.activity",
+    "android.app.Activity",
+    "android.app.Dialog",
+    "android.app.AlertDialog",
+    "android.widget.Toast",
+    "android.view.View",
+    "android.view.Window",
+    "android.view.WindowManager",
+    "android.app.Fragment",
+    "androidx.fragment",
+    "cafe.adriel.voyager",
+    "nl.rhaydus.designsystem",
+    "platform.UIKit.UIViewController",
+    "platform.UIKit.UIActivityViewController",
+    "platform.UIKit.UIApplication",
+    "platform.UIKit.UIWindow",
+    "platform.UIKit.UIWindowScene",
+    "java.awt.Dialog",
+    "java.awt.FileDialog",
+    "java.awt.Frame",
+    "java.awt.Window",
+    "javax.swing",
+)
+
+private val START_ACTIVITY = Regex("\\b(startActivit(y|ies)\\w*|startIntentSender\\w*)\\s*\\(")
+
+/**
+ * Fails when a file in a lower layer package imports a UI surface from [uiImports] or starts an Activity.
+ */
+fun KoScope.assertLowerLayersDoNotUseUi(
+    lowerLayers: List<String> = listOf("data", "domain"),
+    uiImports: List<String> = UI_IMPORTS,
+    excludedPaths: List<String> = listOf(FOUNDATION_PATH),
+) {
+    val violations = sourceFiles(excludedPaths).flatMap { file ->
+        val segments = file.packagee?.name.orEmpty().split('.')
+
+        val layer = lowerLayers.firstOrNull { it in segments } ?: return@flatMap emptyList()
+
+        val imports = file.imports
+            .filter { import ->
+                val name = import.name
+
+                uiImports.any {
+                    name == it || name.startsWith("$it.") || (import.isWildcard && it.startsWith("$name."))
+                }
+            }
+            .map { "${file.relativePath}: the $layer layer imports ${it.name}" }
+
+        val code = file.text.replace(
+            BLOCK_COMMENT,
+            "",
+        ).replace(
+            LINE_COMMENT,
+            "",
+        )
+
+        val starts = if (START_ACTIVITY.containsMatchIn(code)) {
+            listOf("${file.relativePath}: the $layer layer starts an Activity")
+        } else {
+            emptyList()
+        }
+
+        imports + starts
+    }
+
+    failOnViolations(
+        rule = "Layering ($lowerLayers must not present UI)",
+        violations = violations,
+    )
+}
+
 private fun String.mentions(simpleName: String): Boolean {
     return Regex("(?<!\\w)${Regex.escape(simpleName)}(?!\\w)").containsMatchIn(this)
 }

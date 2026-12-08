@@ -600,6 +600,14 @@ public fun nl.rhaydus.designsystem.share.rememberShareCardCapture(config: nl.rha
     - ioDispatcher: UNKNOWN (interface or non-final class; concrete implementation unknown)
 
 @Composable
+public fun nl.rhaydus.designsystem.share.rememberTextFileShare(androidFileProviderAuthority: kotlin.String, ioDispatcher: kotlinx.coroutines.CoroutineDispatcher): nl.rhaydus.designsystem.share.TextFileShare
+  skippable: false
+  restartable: true
+  params:
+    - androidFileProviderAuthority: STABLE (String is immutable)
+    - ioDispatcher: UNKNOWN (interface or non-final class; concrete implementation unknown)
+
+@Composable
 public fun nl.rhaydus.designsystem.theme.RhaydusTheme(colorScheme: androidx.compose.material3.ColorScheme, typography: androidx.compose.material3.Typography, motionScheme: androidx.compose.material3.MotionScheme, shapes: androidx.compose.material3.Shapes, content: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
