@@ -1,7 +1,9 @@
 # name  tool  relpath  old_b64(- = absent)  arg1_b64  arg2_b64  replace_all  expected  reason_substring(- = skip)
 budget_grows_over_deny	Write	fixture/tiny.md	MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NQ==	MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkw	-	-	deny	exceeds its budget
-budget_shrinks_allow	Write	fixture/tiny.md	MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkw	MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NQ==	-	-	allow	-
-budget_equal_allow	Write	fixture/tiny.md	MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NQ==	MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NQ==	-	-	allow	-
+budget_shrinks_still_over_deny	Write	fixture/tiny.md	MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkw	MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NQ==	-	-	deny	exceeds its budget
+budget_unchanged_over_deny	Write	fixture/tiny.md	MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NQ==	MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NQ==	-	-	deny	exceeds its budget
+budget_trimmed_to_limit_allow	Write	fixture/tiny.md	MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NQ==	MTIzNDU2Nzg5MDEyMzQ1Njc4OTA=	-	-	allow	-
+now_section_at_40_lines_allow	Write	docs/working/now-test.md	IyBUZXN0CgojIyBOb3cKLSBhCgojIyBMYXRlcgotIHoK	IyBUZXN0CgojIyBOb3cKLSBpdGVtMQotIGl0ZW0yCi0gaXRlbTMKLSBpdGVtNAotIGl0ZW01Ci0gaXRlbTYKLSBpdGVtNwotIGl0ZW04Ci0gaXRlbTkKLSBpdGVtMTAKLSBpdGVtMTEKLSBpdGVtMTIKLSBpdGVtMTMKLSBpdGVtMTQKLSBpdGVtMTUKLSBpdGVtMTYKLSBpdGVtMTcKLSBpdGVtMTgKLSBpdGVtMTkKLSBpdGVtMjAKLSBpdGVtMjEKLSBpdGVtMjIKLSBpdGVtMjMKLSBpdGVtMjQKLSBpdGVtMjUKLSBpdGVtMjYKLSBpdGVtMjcKLSBpdGVtMjgKLSBpdGVtMjkKLSBpdGVtMzAKLSBpdGVtMzEKLSBpdGVtMzIKLSBpdGVtMzMKLSBpdGVtMzQKLSBpdGVtMzUKLSBpdGVtMzYKLSBpdGVtMzcKLSBpdGVtMzgKLSBpdGVtMzkKIyMgTGF0ZXIKLSB6Cg==	-	-	allow	-
 budget_under_pushed_over_deny	Write	fixture/tiny.md	MTIzNDU2Nzg5MDEyMzQ1	MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NQ==	-	-	deny	exceeds its budget
 history_line_in_reference_deny	Edit	docs/reference/foo.md	IyBGb28KClNvbWUgdGV4dC4K	U29tZSB0ZXh0Lgo=	U29tZSB0ZXh0LgpUaGlzIHJlcGxhY2VkIHRoZSBvbGQgYXBwcm9hY2guCg==	false	deny	adds a history line
 history_line_with_marker_allow	Edit	docs/reference/foo.md	IyBGb28KClNvbWUgdGV4dC4K	U29tZSB0ZXh0Lgo=	U29tZSB0ZXh0LgpUaGlzIHJlcGxhY2VkIHRoZSBvbGQgYXBwcm9hY2guIDwhLS0gaGlzdG9yeS1vayAtLT4K	false	allow	-

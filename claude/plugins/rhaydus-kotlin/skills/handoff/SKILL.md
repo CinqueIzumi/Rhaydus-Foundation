@@ -53,6 +53,11 @@ Read `$CLAUDE_PROJECT_DIR/.claude/rhaydus.json` with `jq` (a missing file or key
    Replace the old block; do not append to it. Drop history the next session does not need. Decisions
    belong under the tracker's `## Decisions`, not in `## Now`.
 
+   Before writing **Next**, make sure the step it names has a file map in its plan or step file: the files
+   with line ranges, the symbols to add or remove, and the knock-on deletions, from what this session read.
+   Write or complete the map there, so the next session edits instead of exploring. If the step touches more
+   than 3-4 modules, split it into lettered sub-steps in the plan first and make the first one **Next**.
+
 4. **Audit agent memory if a plan step finished.** If `git status --short` shows a deleted step file under a
    plan's `steps/` directory, or this session deleted one itself, read each `.claude/agent-memory/*/MEMORY.md`
    index. Delete the memories that only served that step and keep only durable, non-obvious lessons. Keep

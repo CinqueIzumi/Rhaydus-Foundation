@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # PreToolUse hook (bundled in the rhaydus-kotlin plugin): write-time guard that keeps documentation from
-# growing. On Edit/Write it denies a markdown edit that breaks a size budget or its ratchet (a file over
-# budget may shrink but never grow), adds a history line to a reference doc, or cites a plan, decision
+# growing. On Edit/Write it denies a markdown edit that leaves a file or the `## Now` section over its size
+# budget, adds a history line to a reference doc, or cites a plan, decision
 # number or plan step from a permanent doc; it denies a Kotlin (`.kt`/`.kts`) or YAML comment that cites
 # working docs, a decision number or a plan step. On Bash it denies shell writes to markdown, which would
 # bypass the checks above.
@@ -158,7 +158,7 @@ routing_hint() {
 }
 
 check_budget() {
-  local relpath="$1" new_file="$2" old_file="$3" budget glob token value unit new_size old_size
+  local relpath="$1" new_file="$2" budget glob token value unit new_size
 
   budget=$(find_budget "$relpath") || return 0
   glob="${budget% *}"
@@ -167,37 +167,32 @@ check_budget() {
 
   if [ "$unit" = "L" ]; then
     new_size=$(file_lines "$new_file")
-    old_size=$(file_lines "$old_file")
   else
     new_size=$(file_bytes "$new_file")
-    old_size=$(file_bytes "$old_file")
   fi
 
-  if [ "$new_size" -gt "$value" ] && [ "$new_size" -gt "$old_size" ]; then
-    deny "$relpath exceeds its budget ($glob $token): ${old_size}${unit} → ${new_size}${unit} (limit ${value}${unit}). $(routing_hint "$relpath")"
+  if [ "$new_size" -gt "$value" ]; then
+    deny "$relpath exceeds its budget ($glob $token): ${new_size}${unit} (limit ${value}${unit}). Bring it within the limit in one edit; a partial trim is denied too. $(routing_hint "$relpath")"
   fi
 }
 
 check_now_section() {
-  local relpath="$1" new_file="$2" old_file="$3" path
+  local relpath="$1" new_file="$2"
   [ -n "$active_file" ] && [ -f "$active_file" ] || return 0
   grep -qxF -- "$relpath" "$active_file" || return 0
 
-  local now_limit new_now old_now new_tmp old_tmp
+  local now_limit new_now new_tmp
   now_limit=$(now_limit_token)
   [ -n "$now_limit" ] || return 0
   now_limit="${now_limit%L}"
 
   new_tmp=$(mktemp)
-  old_tmp=$(mktemp)
   extract_now_section "$new_file" > "$new_tmp"
-  extract_now_section "$old_file" > "$old_tmp"
   new_now=$(file_lines "$new_tmp")
-  old_now=$(file_lines "$old_tmp")
-  rm -f "$new_tmp" "$old_tmp"
+  rm -f "$new_tmp"
 
-  if [ "$new_now" -gt "$now_limit" ] && [ "$new_now" -gt "$old_now" ]; then
-    deny "$relpath ## Now section exceeds its budget (## Now ${now_limit}L): ${old_now}L → ${new_now}L (limit ${now_limit}L). $(routing_hint "$relpath")"
+  if [ "$new_now" -gt "$now_limit" ]; then
+    deny "$relpath ## Now section exceeds its budget (## Now ${now_limit}L): ${new_now}L (limit ${now_limit}L). Bring it within the limit in one edit; a partial trim is denied too. $(routing_hint "$relpath")"
   fi
 }
 
@@ -317,8 +312,8 @@ handle_markdown_write() {
   fi
 
   relpath="${path#"$root"/}"
-  check_budget "$relpath" "$tmp_new" "$old_file"
-  check_now_section "$relpath" "$tmp_new" "$old_file"
+  check_budget "$relpath" "$tmp_new"
+  check_now_section "$relpath" "$tmp_new"
   check_history "$relpath" "$tmp_new" "$old_file"
   check_plan_refs "$relpath" "$tmp_new" "$old_file"
   check_decisions "$relpath" "$tmp_new" "$old_file"

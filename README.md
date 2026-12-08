@@ -148,9 +148,8 @@ The `rhaydus-kotlin` plugin makes a consuming app's AI assistant fluent in the f
 | **`implementer`** | Builds one vertical slice end to end - TOAD logic, domain, data and the stateless Compose render, from the foundation design system **and** the app's own brand doc. |
 | **`reviewer` / `test-writer`** | Review and tests, tuned to the conventions; project facts come from the `## Agent parameters` table in `CLAUDE.md`. |
 | **`style-check` skill** | Auto-fix mechanizable style, then run the project's gates. |
-| **docs-first hook** | Nudges reading the docs (and [`CAPABILITIES.md`](docs/CAPABILITIES.md)) before exploring. |
 
-Every agent reads [`CAPABILITIES.md`](docs/CAPABILITIES.md) first, so it reuses what already exists and stays correct for the exact version a project is pinned to, rather than working from a memorized snapshot.
+Every agent greps [`CAPABILITIES.md`](docs/CAPABILITIES.md) before hand-rolling anything, so it reuses what already exists and stays correct for the exact version a project is pinned to, rather than working from a memorized snapshot.
 
 ---
 

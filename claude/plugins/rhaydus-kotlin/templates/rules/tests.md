@@ -6,7 +6,8 @@ paths:
 
 # Tests
 
-- Test code is written only by `rhaydus-kotlin:test-writer`, from a brief following the project's brief doc.
+- Tests are written with the change they cover. Before reporting them done, check each against the list below,
+  then run the project's style gates over the final tree.
 - Structure: `foundation/docs/code-style.md` § Test Class Organization and § Unit Test Structure; the
   review-only test rules are in the app's code-style doc.
 - A test earns its place only when input decides output: a mapper, formatter, collector, a `resolve` with a
