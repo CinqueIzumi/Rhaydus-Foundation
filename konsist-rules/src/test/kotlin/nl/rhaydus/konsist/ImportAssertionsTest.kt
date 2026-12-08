@@ -182,6 +182,82 @@ class ImportAssertionsTest {
         }
     }
 
+    @Nested
+    inner class UiInLowerLayers {
+        @Test
+        fun `fails when a data file imports a UI surface`() {
+            // ----- Arrange -----
+            val scope = files("layering/DataImportsUi.kt")
+
+            // ----- Act & Assert -----
+            shouldThrow<AssertionError> {
+                scope.assertLowerLayersDoNotUseUi(excludedPaths = emptyList())
+            }.message.orEmpty() shouldContain "DataImportsUi.kt: the data layer imports androidx.activity.result.ActivityResultLauncher"
+        }
+
+        @Test
+        fun `fails when a domain file starts an Activity`() {
+            // ----- Arrange -----
+            val scope = files("layering/DomainStartsActivity.kt")
+
+            // ----- Act & Assert -----
+            shouldThrow<AssertionError> {
+                scope.assertLowerLayersDoNotUseUi(excludedPaths = emptyList())
+            }.message.orEmpty() shouldContain "DomainStartsActivity.kt: the domain layer starts an Activity"
+        }
+
+        @Test
+        fun `fails when a data file wildcard-imports a UI package`() {
+            // ----- Arrange -----
+            val scope = files("layering/DataWildcardImportsUiKit.kt")
+
+            // ----- Act & Assert -----
+            shouldThrow<AssertionError> {
+                scope.assertLowerLayersDoNotUseUi(excludedPaths = emptyList())
+            }.message.orEmpty() shouldContain "DataWildcardImportsUiKit.kt: the data layer imports platform.UIKit"
+        }
+
+        @Test
+        fun `fails when a data file imports androidx fragment`() {
+            // ----- Arrange -----
+            val scope = files("layering/DataImportsFragment.kt")
+
+            // ----- Act & Assert -----
+            shouldThrow<AssertionError> {
+                scope.assertLowerLayersDoNotUseUi(excludedPaths = emptyList())
+            }.message.orEmpty() shouldContain "DataImportsFragment.kt: the data layer imports androidx.fragment.app.Fragment"
+        }
+
+        @Test
+        fun `fails when a domain file starts an intent sender`() {
+            // ----- Arrange -----
+            val scope = files("layering/DomainStartsIntentSender.kt")
+
+            // ----- Act & Assert -----
+            shouldThrow<AssertionError> {
+                scope.assertLowerLayersDoNotUseUi(excludedPaths = emptyList())
+            }.message.orEmpty() shouldContain "DomainStartsIntentSender.kt: the domain layer starts an Activity"
+        }
+
+        @Test
+        fun `passes a system service whose name only starts like a banned class`() {
+            // ----- Arrange -----
+            val scope = files("layering/DataReadsSystemServices.kt")
+
+            // ----- Act & Assert -----
+            shouldNotThrowAny { scope.assertLowerLayersDoNotUseUi(excludedPaths = emptyList()) }
+        }
+
+        @Test
+        fun `passes when presentation uses UI`() {
+            // ----- Arrange -----
+            val scope = files("layering/PresentationUsesUi.kt")
+
+            // ----- Act & Assert -----
+            shouldNotThrowAny { scope.assertLowerLayersDoNotUseUi(excludedPaths = emptyList()) }
+        }
+    }
+
     private companion object {
         val TEXT_BAN = ForbiddenImport(
             import = "androidx.compose.material3.Text",

@@ -54,7 +54,7 @@ rhaydusStyle {
 
 // The foundation's own module-tier DAG (rhaydus.module-graph gate). The core stack (core-common ←
 // core-platform ← offline-sync) may depend only on itself; the design-system stack may depend on itself
-// and the non-visual core; toad is standalone. Tooling modules (ktlint-rules, detekt-rules, konsist-rules) are
+// and the non-visual core; toad may depend only on :core-common. Tooling modules (ktlint-rules, detekt-rules, konsist-rules) are
 // excluded. The foundation ships no re-exported data-area modules, so the api-visibility half is inert here.
 moduleGraph {
     tierOf = { path ->
@@ -68,7 +68,10 @@ moduleGraph {
     allowedTargetTiers = mapOf(
         "core" to setOf("core"),
         "designsystem" to setOf("designsystem", "core"),
-        "toad" to emptySet(),
+        "toad" to setOf("core"),
+    )
+    allowedProjects = mapOf(
+        ":toad" to setOf(":core-common"),
     )
 }
 

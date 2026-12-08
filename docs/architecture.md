@@ -62,7 +62,13 @@ presentation-only feature has just `presentation/`; a UI-less operation service 
   `*RepositoryImpl`. Data may reference domain, never the reverse.
 - **Presentation** depends on **domain** only, through **use cases**, never a repository or data-source
   type directly. A use case may be a thin pass-through to a repository.
-- Keep platform-only and framework-only types out of `domain` packages.
+- Keep platform-only and framework-only types out of `domain` packages. The one exception is an `expect`
+  class that wraps a platform prompt handle opaquely (an `IntentSender`, say): domain holds it and returns
+  it, and only presentation launches it.
+- **Domain and data never present UI.** They don't start an Activity or an intent sender, hold an
+  `ActivityResultLauncher`, present a view controller or open a window or dialog; they return data. Share
+  sheets, pickers, system flows and other system UI live in presentation, remembered in composition and
+  driven by an event. `assertLowerLayersDoNotUseUi` enforces it.
 
 ### Contract-first repositories and data sources
 

@@ -43,8 +43,8 @@ Claude plugin's `plugin.json` version is **locked** to it by the `verifyPluginVe
 
 ## Delegate
 
-- After a substantial Kotlin change, run the **`reviewer`** agent before reporting the work done.
-- **Never write unit tests inline - delegate to the `test-writer` agent.**
+- Write the change and its tests in the main conversation.
+- Run the **`reviewer`** agent once over the branch before reporting the work done.
 
 ## Commits
 

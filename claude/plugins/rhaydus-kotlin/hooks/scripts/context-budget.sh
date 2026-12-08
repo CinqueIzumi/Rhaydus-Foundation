@@ -32,6 +32,6 @@ esac
 
 used_k=$(((used + 500) / 1000))
 budget_k=$(((budget + 500) / 1000))
-notice="Context is ~${used_k}K tokens (budget ${budget_k}K). Finish the current step only, then ask the user to run /handoff and /clear."
+notice="Context is ~${used_k}K tokens, past the ${budget_k}K budget. Hard stop: start no new step, sub-step or fix round. Finish only the change already in progress, verify it, and end every reply by asking the user to run /handoff and then /clear. The one exception is an explicit instruction from the user to finish in this session."
 jq -n --arg ctx "$notice" '{hookSpecificOutput: {hookEventName: "UserPromptSubmit", additionalContext: $ctx}}'
 exit 0

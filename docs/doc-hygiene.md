@@ -16,8 +16,8 @@ the project's `.claude/rhaydus.json`, so one config is the single predicate sour
 - **Entry lengths.** A decision is one line; an index line is one sentence; a `## Now` block has a line limit.
 - **Budgets.** Every markdown file has a size budget in the budgets file (`<glob> <limit>`, first match wins;
   units `B`, `KB` = 1024 bytes, `L` = lines; a `## Now <limit>` line budgets the `## Now` block of each tracker
-  listed in the active file). A file over budget may shrink but never grow, measured against the merge-base
-  with the default branch. Changing a budget is a deliberate, reviewed diff, never a way past the gate.
+  listed in the active file). Every budget is a hard limit. Changing a budget is a deliberate, reviewed diff,
+  never a way past the gate.
 - **Edit markdown with Edit / Write only**, never shell redirection, heredocs or scripts, so the write-time hook
   sees every change.
 
@@ -36,5 +36,4 @@ the project's `.claude/rhaydus.json`, so one config is the single predicate sour
 | `routing` | `[{path, hint}]`: the hint shown when a file at that path breaks its budget |
 | `defaultHint` | hint for paths no routing entry matches |
 
-A missing config file or `docGuard` key turns both the hook and the gate off. The Gradle plugin takes the
-default branch for the ratchet as `docBudgets { defaultBranch = "main" }`.
+A missing config file or `docGuard` key turns both the hook and the gate off.

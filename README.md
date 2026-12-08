@@ -4,7 +4,7 @@
 
 **A shared backbone for Kotlin Multiplatform apps: KMP libraries, build tooling, conventions, and the Claude Code assets that teach an AI assistant how to use them.**
 
-![Version](https://img.shields.io/badge/version-0.4.0-1f6feb)
+![Version](https://img.shields.io/badge/version-0.5.0-1f6feb)
 ![License](https://img.shields.io/badge/license-MIT-2da44e)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7F52FF?logo=kotlin&logoColor=white)
 ![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20iOS%20%7C%20Desktop-0a7ea4)
@@ -29,7 +29,7 @@ It ships three things most "shared module" repos don't bother to keep together:
 
 ## What's inside
 
-### Libraries (`nl.rhaydus:*`, version `0.4.0`)
+### Libraries (`nl.rhaydus:*`, version `0.5.0`)
 
 | Module | Coordinate | What it gives you |
 |---|---|---|
@@ -71,7 +71,7 @@ An app that wants a different look depends on `designsystem-core` alone and neve
 
 ```bash
 git submodule add https://github.com/CinqueIzumi/rhaydus-foundation.git foundation
-git -C foundation checkout v0.4.0
+git -C foundation checkout v0.5.0
 ```
 
 ```kotlin
@@ -148,9 +148,8 @@ The `rhaydus-kotlin` plugin makes a consuming app's AI assistant fluent in the f
 | **`implementer`** | Builds one vertical slice end to end - TOAD logic, domain, data and the stateless Compose render, from the foundation design system **and** the app's own brand doc. |
 | **`reviewer` / `test-writer`** | Review and tests, tuned to the conventions; project facts come from the `## Agent parameters` table in `CLAUDE.md`. |
 | **`style-check` skill** | Auto-fix mechanizable style, then run the project's gates. |
-| **docs-first hook** | Nudges reading the docs (and [`CAPABILITIES.md`](docs/CAPABILITIES.md)) before exploring. |
 
-Every agent reads [`CAPABILITIES.md`](docs/CAPABILITIES.md) first, so it reuses what already exists and stays correct for the exact version a project is pinned to, rather than working from a memorized snapshot.
+Every agent greps [`CAPABILITIES.md`](docs/CAPABILITIES.md) before hand-rolling anything, so it reuses what already exists and stays correct for the exact version a project is pinned to, rather than working from a memorized snapshot.
 
 ---
 

@@ -144,3 +144,5 @@ feature/<name>/
   slot only ever holds a real failure. A screen that wants a richer shape than a `String?` (a code, a
   retryable flag) declares its own error type on its state - the framework stays out of it; the
   convention is the `String?` slot plus `InlineErrorState`, not a shared `toad` type.
+- `ToadScreenModel` logs each screen start and each dispatched action at Info through `AppLog`, so an
+  installed `AppLog` writer sees every screen and action without any per-feature code.
