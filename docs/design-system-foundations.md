@@ -280,7 +280,7 @@ The concrete catalog lives in the app's own doc.
 - **Shared interactive widgets take params, never brand values.**
   - `StarRatingInput` (`component/`): half-star tap/drag-scrub rating; star glyph is a `RhaydusIconResource`,
     filled/empty tints are color params defaulting to Material roles.
-  - `ExpandableFlowRow` (`layout/`): a wrapping row (`itemCount` + `itemContent(index)`) collapsed to N
+  - `ExpandableFlowRow` (`layout/`): a wrapping row (`items` + `itemContent(item)`) collapsed to N
     lines behind a replaceable "show more" affordance; it composes only the items it places, the first
     that overflows, and the affordance. The caller's `FlowRowExpansion` sets the reveal: `Progressive`
     adds a few lines per tap, `Full` opens the whole set. `collapsible = true` adds a matching "show

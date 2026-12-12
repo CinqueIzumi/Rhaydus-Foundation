@@ -36,13 +36,13 @@ private const val LESS_SLOT = "expandableFlowRow.less"
  * once everything is visible.
  *
  * Composes the items it places, the first item that overflows, and the affordance slot:
- * [itemContent] runs for indices in order and stops at the first item that doesn't fit, so a
- * collapsed row costs its visible lines rather than [itemCount]. The last visible line keeps room
+ * [itemContent] runs for [items] in order and stops at the first item that doesn't fit, so a
+ * collapsed row costs its visible lines rather than the whole list. The last visible line keeps room
  * for the affordance, so an item that would crowd it out moves behind the fold. Each [itemContent]
  * call must emit one item. As a `SubcomposeLayout` it reports no intrinsic measurements.
  *
  * [key] gives each item a stable identity across recompositions, so an item that moves keeps its
- * remembered state; it defaults to the index.
+ * remembered state; it defaults to the item's position in [items].
  *
  * [collapsible] gives the expanded state a matching "show less" back to [collapsedLines]. It is
  * off by default (a gradual reveal rarely needs a way back) but should be **on** for a
@@ -54,10 +54,10 @@ private const val LESS_SLOT = "expandableFlowRow.less"
  * [showMoreIndicator] / [showLessIndicator].
  */
 @Composable
-fun ExpandableFlowRow(
-    itemCount: Int,
+fun <T> ExpandableFlowRow(
+    items: List<T>,
     modifier: Modifier = Modifier,
-    key: ((index: Int) -> Any)? = null,
+    key: ((item: T) -> Any)? = null,
     collapsedLines: Int = DEFAULT_COLLAPSED_LINES,
     expansion: FlowRowExpansion = FlowRowExpansion.Progressive(),
     collapsible: Boolean = false,
@@ -77,7 +77,7 @@ fun ExpandableFlowRow(
             onClick = onCollapse,
         )
     },
-    itemContent: @Composable (index: Int) -> Unit,
+    itemContent: @Composable (item: T) -> Unit,
 ) {
     val maxLines = remember(collapsedLines) { mutableIntStateOf(collapsedLines) }
 
@@ -95,7 +95,7 @@ fun ExpandableFlowRow(
     SubcomposeLayout(modifier = modifier) { constraints ->
         measureFlowRow(
             spec = FlowRowSpec(
-                itemCount = itemCount,
+                items = items,
                 key = key,
                 collapsedLines = collapsedLines,
                 collapsible = collapsible,
@@ -111,20 +111,20 @@ fun ExpandableFlowRow(
     }
 }
 
-private class FlowRowSpec(
-    val itemCount: Int,
-    val key: ((index: Int) -> Any)?,
+private class FlowRowSpec<T>(
+    val items: List<T>,
+    val key: ((item: T) -> Any)?,
     val collapsedLines: Int,
     val collapsible: Boolean,
     val horizontalArrangement: Arrangement.Horizontal,
     val verticalArrangement: Arrangement.Vertical,
-    val itemContent: @Composable (index: Int) -> Unit,
+    val itemContent: @Composable (item: T) -> Unit,
     val moreIndicator: @Composable () -> Unit,
     val lessIndicator: @Composable () -> Unit,
 )
 
-private fun SubcomposeMeasureScope.measureFlowRow(
-    spec: FlowRowSpec,
+private fun <T> SubcomposeMeasureScope.measureFlowRow(
+    spec: FlowRowSpec<T>,
     maxLines: Int,
     constraints: Constraints,
 ): MeasureResult {
@@ -191,26 +191,29 @@ private fun SubcomposeMeasureScope.measureFlowRow(
 }
 
 /** Measures the items into [lines] until one no longer fits; returns whether that happened. */
-private fun SubcomposeMeasureScope.placeItems(
-    spec: FlowRowSpec,
+private fun <T> SubcomposeMeasureScope.placeItems(
+    spec: FlowRowSpec<T>,
     breaker: FlowLineBreaker,
     childConstraints: Constraints,
     lines: MutableList<MutableList<Placeable>>,
 ): Boolean {
-    for (index in 0 until spec.itemCount) {
-        val item = measureSlot(ItemSlot(spec.key?.invoke(index) ?: index), childConstraints) { spec.itemContent(index) }
+    spec.items.forEachIndexed { index, item ->
+        val placeable = measureSlot(
+            ItemSlot(spec.key?.invoke(item) ?: index),
+            childConstraints,
+        ) { spec.itemContent(item) }
 
-        if (item != null) {
+        if (placeable != null) {
             val line = breaker.place(
-                width = item.width,
-                hasMore = index < spec.itemCount - 1,
+                width = placeable.width,
+                hasMore = index < spec.items.lastIndex,
             )
 
             if (line == NOT_PLACED) return true
 
             lines.addAt(
                 line,
-                item,
+                placeable,
             )
         }
     }
@@ -220,7 +223,7 @@ private fun SubcomposeMeasureScope.placeItems(
 
 private fun SubcomposeMeasureScope.layoutLines(
     lines: List<List<Placeable>>,
-    spec: FlowRowSpec,
+    spec: FlowRowSpec<*>,
     gap: Int,
     constraints: Constraints,
 ): MeasureResult {

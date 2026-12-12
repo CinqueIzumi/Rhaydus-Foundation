@@ -298,11 +298,11 @@ private fun nl.rhaydus.designsystem.layout.DockedBottomBarScaffold(bottomBar: @[
     - content: STABLE (composable function type)
 
 @Composable
-public fun nl.rhaydus.designsystem.layout.ExpandableFlowRow(itemCount: kotlin.Int, modifier: androidx.compose.ui.Modifier, key: kotlin.Function1<@[ParameterName(name = \, collapsedLines: kotlin.Int, expansion: nl.rhaydus.designsystem.layout.FlowRowExpansion, collapsible: kotlin.Boolean, horizontalArrangement: androidx.compose.foundation.layout.Arrangement.Horizontal, verticalArrangement: androidx.compose.foundation.layout.Arrangement.Vertical, showMoreLabel: kotlin.String, showLessLabel: kotlin.String, showMoreIndicator: @[Composable] androidx.compose.runtime.internal.ComposableFunction1<@[ParameterName(name = \, showLessIndicator: @[Composable] androidx.compose.runtime.internal.ComposableFunction1<@[ParameterName(name = \, itemContent: @[Composable] androidx.compose.runtime.internal.ComposableFunction1<@[ParameterName(name = \): kotlin.Unit
+public fun nl.rhaydus.designsystem.layout.ExpandableFlowRow(items: kotlin.collections.List<T of nl.rhaydus.designsystem.layout.ExpandableFlowRow>, modifier: androidx.compose.ui.Modifier, key: kotlin.Function1<@[ParameterName(name = \, collapsedLines: kotlin.Int, expansion: nl.rhaydus.designsystem.layout.FlowRowExpansion, collapsible: kotlin.Boolean, horizontalArrangement: androidx.compose.foundation.layout.Arrangement.Horizontal, verticalArrangement: androidx.compose.foundation.layout.Arrangement.Vertical, showMoreLabel: kotlin.String, showLessLabel: kotlin.String, showMoreIndicator: @[Composable] androidx.compose.runtime.internal.ComposableFunction1<@[ParameterName(name = \, showLessIndicator: @[Composable] androidx.compose.runtime.internal.ComposableFunction1<@[ParameterName(name = \, itemContent: @[Composable] androidx.compose.runtime.internal.ComposableFunction1<@[ParameterName(name = \): kotlin.Unit
   skippable: false
   restartable: true
   params:
-    - itemCount: STABLE (primitive type)
+    - items: RUNTIME (requires runtime check)
     - modifier: STABLE (marked @Stable or @Immutable)
     - key: STABLE (function type)
     - collapsedLines: STABLE (primitive type)
